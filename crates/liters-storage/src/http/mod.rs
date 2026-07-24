@@ -11,16 +11,23 @@
 //! this crate: the mobile FFI layer supplies one backed by the platform HTTP
 //! client (Android's OkHttp) so that many followers to one authority coalesce
 //! onto a single HTTP/2 connection, with the platform owning TLS, the trust
-//! store, and keepalive. The protocol — request heads and `liters-stream`
-//! framing — is identical across transports; only the bytes' carrier changes.
+//! store, and keepalive. The optional `http3` feature adds a third, Rust-native
+//! transport ([`Http3Transport`]) that carries the same requests over
+//! QUIC+HTTP/3 (quiche), owning TLS itself. The protocol — request heads and
+//! `liters-stream` framing — is identical across transports; only the bytes'
+//! carrier changes.
 
 mod client;
+#[cfg(feature = "http3")]
+mod http3;
 pub mod mount;
 mod server;
 mod transport;
 mod wire;
 
 pub use client::{HttpClientOptions, HttpReplicaClient};
+#[cfg(feature = "http3")]
+pub use http3::{Http3Config, Http3Transport};
 pub use mount::{Body, Mount, MountOptions, Request, Response, StreamBody};
 pub use server::{HttpServer, HttpServerOptions};
 pub use transport::{

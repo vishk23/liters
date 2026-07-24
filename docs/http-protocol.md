@@ -68,6 +68,23 @@ transport, so the protocol **version is not bumped** by any of this.
     Request` (a server refusing a coalesced authority) is the platform client's
     to retry on a fresh connection; single-authority path-based mounts
     (`/db/<name>`) avoid it entirely.
+- **HTTP/3 transport** (`Http3Transport`, feature `http3`): a Rust-native
+  transport that carries the same requests over QUIC+HTTP/3 using
+  [quiche](https://github.com/cloudflare/quiche). QUIC always runs TLS 1.3, so
+  this transport owns TLS itself (`https://` URLs, peer verified against a
+  configurable CA bundle — `Http3Config::ca_file` — or verification disabled
+  for testing); no reverse proxy or `StdNetTransport`-style plaintext is
+  involved. The `/stream` follow is one HTTP/3 request stream whose DATA frames
+  carry the frame body; the transport surfaces an idle tick (rather than a
+  failure) only for that long-lived request, so §Timing's ping/idle/dead-man
+  logic is unchanged, while a short request enforces its `io_timeout` and fails
+  a stalled read. A `PUT` push streams its body as DATA frames and closes the
+  request stream with an empty fin frame. Like the built-in transport it opens
+  one QUIC connection per request; coalescing several requests onto one QUIC
+  connection is a possible future refinement the seam already allows. **There is
+  no HTTP/3 server yet** — point this transport at an h3 edge/proxy that
+  terminates QUIC and forwards to a liters mount, or at a future h3-capable
+  server.
 
 Server-side HTTP/2 is independent of this: the built-in server speaks HTTP/1.1,
 and a host-delegated client reaching it directly negotiates h1 (still pooled).

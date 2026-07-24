@@ -13,10 +13,15 @@ tokio = { version = "1", features = ["rt"], optional = true }
 futures = { version = "0.3", optional = true }
 chrono = { version = "0.4", optional = true }
 libc = { version = "0.2", optional = true }
+quiche = { version = "0.22", optional = true }
+rand = { workspace = true, optional = true }
 
 [features]
 s3 = ["dep:object_store", "dep:tokio", "dep:futures", "dep:chrono"]
 http = ["dep:libc"]
+# HTTP/3 (QUIC) client transport, backed by quiche. Additive: it plugs a new
+# `HttpTransport` into the same client protocol as `http`, so it implies it.
+http3 = ["http", "dep:quiche", "dep:rand"]
 
 [dev-dependencies]
 tempfile = { workspace = true }

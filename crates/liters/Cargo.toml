@@ -18,9 +18,12 @@ libc = "0.2"
 # Passthrough features: enable the corresponding liters-storage backend and
 # the matching `StorageConfig` variant (manager module).
 http = ["liters-storage/http"]
+# HTTP/3 (QUIC) client transport via quiche. Implies `http` (same client,
+# different carrier).
+http3 = ["http", "liters-storage/http3"]
 s3 = ["liters-storage/s3"]
 
 [dev-dependencies]
 tempfile = { workspace = true }
 proptest = { workspace = true }
-liters-storage = { workspace = true, features = ["s3", "http"] }
+liters-storage = { workspace = true, features = ["s3", "http", "http3"] }

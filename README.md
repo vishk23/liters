@@ -38,7 +38,7 @@ r.sync()?;                                  // restore on first call, then incre
 |---|---|
 | `ltx` | LTX v0.5.1 codec: encoder, decoder, page index, k-way compactor, CRC-64/GO-ISO checksums |
 | `liters-wal` | SQLite WAL reader: salt/checksum-verified frames, committed-transaction page maps |
-| `liters-storage` | `ReplicaClient` trait; `dir` backend (litestream `file` layout), `s3` backend (litestream S3 layout, feature `s3`), and liters-native HTTP serving + source with auth, a mountable `Mount` handler, and write fencing (feature `http`) |
+| `liters-storage` | `ReplicaClient` trait; `dir` backend (litestream `file` layout), `s3` backend (litestream S3 layout, feature `s3`), and liters-native HTTP serving + source with auth, a mountable `Mount` handler, and write fencing (feature `http`) — plus a pluggable client transport seam with a built-in HTTP/1.1 socket, an embedder-injectable transport (mobile), and a QUIC/HTTP/3 transport over quiche (feature `http3`) |
 | `liters` | `Writer` (push pipeline, checkpointing, device-side compaction/retention), `Replica` (restore + incremental follow), and `Manager` (background replication for N databases with sleep/resume) |
 | `liters-ffi` | UniFFI bindings for Swift/Kotlin: `LitersWriter`, `LitersReplica`, `LitersManager` + event listener (`scripts/build-ios.sh`, `scripts/build-android.sh`) |
 
@@ -74,7 +74,11 @@ r.follow(&cancel, &FollowOptions::default())?;   // blocks; cancel() ends it cle
 `Replica::sync()` polling works over HTTP too (the server is a full
 read-side `ReplicaClient`), and the server can serve a bucket some other
 process writes — including stock `litestream replicate` — with poll-bounded
-latency. TLS is not built in: front with a reverse proxy (auth below).
+latency. TLS is not built into the default transport: front with a reverse
+proxy (auth below), or use the `http3` feature's QUIC/HTTP/3 client transport
+(`Http3Transport`), which speaks the same protocol over QUIC and owns TLS
+itself (`https://` URLs, no proxy) — see
+[docs/http-protocol.md](docs/http-protocol.md). There is no HTTP/3 server yet.
 
 Roles also reverse (**push replication**): a server started with
 `writable: true` *accepts* replication, and a writer whose destination is an

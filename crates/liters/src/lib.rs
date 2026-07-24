@@ -42,6 +42,8 @@ pub use liters_storage::{
 pub use liters_storage::{
     BodyRead, HttpClientOptions, HttpTransport, TransportBody, TransportRequest, TransportResponse,
 };
+#[cfg(feature = "http3")]
+pub use liters_storage::{Http3Config, Http3Transport};
 #[cfg(feature = "s3")]
 pub use liters_storage::S3Config;
 pub use ltx::{Pos, Txid};

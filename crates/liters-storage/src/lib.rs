@@ -28,6 +28,8 @@ pub use http::{
     HttpServerOptions, HttpTransport, Mount, MountOptions, Request, Response, StdNetTransport,
     StreamBody, TransportBody, TransportRequest, TransportResponse,
 };
+#[cfg(feature = "http3")]
+pub use http::{Http3Config, Http3Transport};
 #[cfg(feature = "s3")]
 pub use s3::{S3Config, S3ReplicaClient};
 
