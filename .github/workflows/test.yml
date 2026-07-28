@@ -45,5 +45,14 @@ jobs:
       - name: Run tests
         run: make test
 
+      # The other linkage. `bundled-sqlite` is on by default, so everything
+      # above compiles SQLite's amalgamation and nothing exercises the
+      # platform libsqlite3 this branch exists to make linkable.
+      - name: Run tests against the platform libsqlite3
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsqlite3-dev
+          cargo test -p liters -p liters-ffi --no-default-features
+
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
