@@ -19,7 +19,11 @@ done
 # Generate Swift bindings from the host library's embedded metadata.
 cargo build -p liters-ffi --release
 rm -rf "$BINDINGS" && mkdir -p "$BINDINGS"
-cargo run -p liters-ffi --bin uniffi-bindgen -- generate \
+# `--features cli` builds the generator. It is deliberately not a default: it
+# would otherwise be a normal dependency of every cross-compiled target above,
+# which is several minutes per slice of building a host tool the phone cannot
+# run.
+cargo run -p liters-ffi --features cli --bin uniffi-bindgen -- generate \
   --library target/release/libliters_ffi.dylib \
   --language swift --out-dir "$BINDINGS"
 
